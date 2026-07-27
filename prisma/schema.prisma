@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SubscriptionTier {
+  FREE
+  PAID
+}
+
+enum PostStatus {
+  DRAFT
+  APPROVED
+}
+
+enum BibleTranslation {
+  KJV
+  NIV
+  ESV
+}
+
+model Church {
+  id                   String           @id @default(cuid())
+  name                 String
+  logoUrl              String?
+  brandColorPrimary    String           @default("#3B5BDB")
+  brandColorSecondary  String           @default("#1E2A5A")
+  photoLibrary         Photo[]
+  subscriptionTier     SubscriptionTier @default(FREE)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  preferredTranslation BibleTranslation @default(KJV)
+  users                User[]
+  contentWeeks         ContentWeek[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  church    Church   @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  churchId  String
+  url       String
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           String   @id @default(cuid())
+  church       Church   @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  churchId     String
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ContentWeek {
+  id            String         @id @default(cuid())
+  church        Church         @relation(fields: [churchId], references: [id], onDelete: Cascade)
+  churchId      String
+  scriptureRef  String?
+  scriptureText String?
+  sermonTitle   String?
+  date          DateTime
+  blurb         String?
+  posts         GeneratedPost[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+enum Platform {
+  INSTAGRAM_FEED
+  STORY_REEL
+  TWITTER
+  SQUARE
+}
+
+enum PostType {
+  ANNOUNCEMENT
+  VERSE_GRAPHIC
+  BEHIND_THE_SCENES
+}
+
+model GeneratedPost {
+  id            String       @id @default(cuid())
+  contentWeek   ContentWeek  @relation(fields: [contentWeekId], references: [id], onDelete: Cascade)
+  contentWeekId String
+  template      Template     @relation(fields: [templateId], references: [id])
+  templateId    String
+  postType      PostType
+  platform      Platform
+  captionText   String
+  imageUrl      String?
+  suggestedAt   DateTime?
+  status        PostStatus   @default(DRAFT)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Template {
+  id             String          @id @default(cuid())
+  name           String          @unique
+  styleTags      String[]
+  structure      String
+  generatedPosts GeneratedPost[]
+  createdAt      DateTime        @default(now())
+}
