@@ -25,6 +25,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <Link href="/billing" className="hover:text-brand-dark">
               Billing
             </Link>
+            <Link href="/tutorials" className="hover:text-brand-dark">
+              Tutorials
+            </Link>
             <SignOutButton />
           </nav>
         </div>

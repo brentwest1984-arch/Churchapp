@@ -22,6 +22,9 @@ export default function HomePage() {
           Sign in
         </Link>
       </div>
+      <Link href="/tutorials" className="text-sm font-semibold text-brand hover:underline">
+        Watch tutorials →
+      </Link>
     </main>
   );
 }

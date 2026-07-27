@@ -66,12 +66,52 @@ npm install
 cp .env.example .env      # fill in DATABASE_URL at minimum to run locally
 npx prisma migrate dev    # creates tables
 npm run prisma:seed       # seeds the 4 built-in templates
+npm run seed:demo         # optional: seeds a ready-to-explore demo admin login
 npm run dev
 ```
 
 Stripe checkout/webhook and non-KJV scripture lookups need their respective
 env vars filled in (`.env.example`); everything else works with just a
 Postgres `DATABASE_URL`.
+
+There is no publicly hosted instance of this app — it only runs where you
+deploy it (locally, or on a host like Vercel/Railway/Render with a Postgres
+add-on). Next.js apps deploy to Vercel with effectively zero config; Postgres
+needs its own add-on there (Railway/Render/Supabase/Neon all work and are
+simpler if you want app + database on one platform).
+
+### Demo admin login
+
+`npm run seed:demo` creates/resets the "Afresh Church" pilot account (see
+spec section 2) fully set up on the **paid** tier — brand colors, logo, and
+two sample congregation photos already in place (`public/demo-assets/`, `prisma/seed-demo.ts`):
+
+- **URL**: whatever `/sign-in` resolves to wherever you're running it
+  (`http://localhost:3000/sign-in` locally)
+- **Email**: `admin@afresh.church`
+- **Password**: `AfreshDemo!2026`
+
+This is a seeded demo account for exploring the product, not a hardened
+production credential — change the password (or drop the seed) before using
+this codebase for a real paying church.
+
+## Tutorials
+
+`/tutorials` (linked from the landing page and the dashboard nav) embeds four
+short screen-recorded walkthroughs of the real app — no slides, no voiceover,
+captured end-to-end against a running instance with Playwright:
+
+- **Free plan**: sign up + generate your first week (watermarked, built-in
+  styles), and a tour of what's gated (no logo/photo upload, 7-day cap).
+- **Paid plan**: brand setup (logo, photos, colors), and generating an
+  unlimited, watermark-free week.
+
+Videos are `.webm` (VP8) under `public/tutorials/` — the bundled headless
+Chromium/Playwright toolchain here doesn't include an H.264 encoder, so
+there's no MP4 fallback yet. That plays natively in Chrome, Firefox, and Edge;
+Safari support is limited. Re-record any of them by running the scenarios in
+the (uncommitted, scratch) Playwright script used to generate them, or your
+own screen recorder, against a running `npm run dev` + `npm run seed:demo`.
 
 ## What's deliberately not built yet (v2, per spec section 8)
 
